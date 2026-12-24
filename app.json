@@ -1,25 +1,37 @@
 {
   "expo": {
-    "name": "smus-mobile",
+    "name": "СМУС",
     "slug": "smus-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "scheme": "smus",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "ru.smus.mobile",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Нужен доступ к фото, чтобы поставить аватар или обложку события."
+      }
     },
     "android": {
+      "package": "ru.smus.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2447F9",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    }
+    "plugins": [
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Нужен доступ к фото, чтобы поставить аватар или обложку события."
+        }
+      ]
+    ]
   }
 }
