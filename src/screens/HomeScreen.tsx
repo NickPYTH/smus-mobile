@@ -10,7 +10,7 @@ import { errorText } from '../errors';
 import { daysUntil, formatDay, pointsText } from '../format';
 import type { MemberTabParamList, RootStackParamList } from '../navigation';
 import { colors } from '../theme';
-import { Card, Empty, ErrorBox, Lead, Loader, Title } from '../ui';
+import { BellIcon, Card, Empty, ErrorBox, Lead, Loader, Title } from '../ui';
 
 export const HomeScreen = () => {
   const navigation =
@@ -51,9 +51,13 @@ export const HomeScreen = () => {
             <Title>Привет, {me?.name.split(' ')[0] ?? ''}!</Title>
             <Lead>{me?.branch ? `${me.branch.name}, ${me.branch.city}` : 'Выберите филиал в профиле'}</Lead>
           </View>
-          <Pressable onPress={() => navigation.navigate('Notifications')} style={styles.bell}>
-            <Text style={styles.bellText}>●</Text>
-            {notes?.unread ? <View style={styles.badge}><Text style={styles.badgeText}>{notes.unread}</Text></View> : null}
+          <Pressable onPress={() => navigation.navigate('Notifications')} style={styles.bell} accessibilityLabel="Уведомления">
+            <BellIcon />
+            {notes?.unread ? (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{notes.unread}</Text>
+              </View>
+            ) : null}
           </Pressable>
         </View>
 
@@ -151,7 +155,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
   },
-  bellText: { color: colors.brand, fontSize: 18 },
   badge: {
     position: 'absolute',
     top: -4,

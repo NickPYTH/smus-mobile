@@ -1,3 +1,18 @@
+const MONTHS_NOM = [
+  'январь',
+  'февраль',
+  'март',
+  'апрель',
+  'май',
+  'июнь',
+  'июль',
+  'август',
+  'сентябрь',
+  'октябрь',
+  'ноябрь',
+  'декабрь',
+];
+
 const MONTHS = [
   'января',
   'февраля',
@@ -96,5 +111,7 @@ export const combineLocal = (date: string, time: string) => {
   return new Date(year, (month ?? 1) - 1, day ?? 1, hours ?? 0, minutes ?? 0, 0).toISOString();
 };
 
-export const monthTitle = (year: number, month: number) =>
-  `${MONTHS[month][0].toUpperCase()}${MONTHS[month].slice(1)} ${year}`;
+export const monthTitle = (year: number, month: number) => {
+  const name = MONTHS_NOM[month];
+  return `${name[0].toUpperCase()}${name.slice(1)} ${year}`;
+};

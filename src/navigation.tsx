@@ -1,4 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { AppTabBar } from './AppTabBar';
+import type { NavigatorScreenParams } from '@react-navigation/native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useEffect } from 'react';
@@ -24,23 +26,11 @@ import { hydrateSession, useAppDispatch, useIsAuthorized, useSession, useSession
 import { colors } from './theme';
 import { ErrorBox, Loader, Screen } from './ui';
 
-export type RootStackParamList = {
-  Welcome: undefined;
-  Onboarding: undefined;
-  Main: undefined;
-  Event: { id: number };
-  User: { id: number };
-  Notifications: undefined;
-  Profile: undefined;
-  Achievements: undefined;
-  Next: undefined;
-  StudioEvent: { id: number };
-  StudioEventForm: { id?: number };
-};
+export type EventsTab = 'upcoming' | 'calendar' | 'mine' | 'past';
 
 export type MemberTabParamList = {
   Home: undefined;
-  Events: undefined;
+  Events: { tab?: EventsTab } | undefined;
   Assistant: undefined;
   Rating: undefined;
   More: undefined;
@@ -53,17 +43,36 @@ export type OrganizerTabParamList = {
   More: undefined;
 };
 
+export type MainTabParamList = MemberTabParamList & OrganizerTabParamList;
+
+export type RootStackParamList = {
+  Welcome: undefined;
+  Onboarding: undefined;
+  Main: NavigatorScreenParams<MainTabParamList> | undefined;
+  Event: { id: number };
+  User: { id: number };
+  Notifications: undefined;
+  Profile: undefined;
+  Achievements: undefined;
+  Next: undefined;
+  StudioEvent: { id: number };
+  StudioEventForm: { id?: number };
+};
+
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const MemberTabs = createBottomTabNavigator<MemberTabParamList>();
 const OrganizerTabs = createBottomTabNavigator<OrganizerTabParamList>();
 
+const tabScreenOptions = {
+  headerShown: false,
+  lazy: true,
+};
+
 const MemberNav = () => (
   <MemberTabs.Navigator
-    screenOptions={{
-      headerShown: false,
-      tabBarActiveTintColor: colors.brand,
-      tabBarInactiveTintColor: colors.muted,
-    }}
+    tabBar={(props) => <AppTabBar {...props} />}
+    screenOptions={tabScreenOptions}
+    detachInactiveScreens
   >
     <MemberTabs.Screen name="Home" component={HomeScreen} options={{ title: 'Главная' }} />
     <MemberTabs.Screen name="Events" component={EventsScreen} options={{ title: 'События' }} />
@@ -75,11 +84,9 @@ const MemberNav = () => (
 
 const OrganizerNav = () => (
   <OrganizerTabs.Navigator
-    screenOptions={{
-      headerShown: false,
-      tabBarActiveTintColor: colors.brand,
-      tabBarInactiveTintColor: colors.muted,
-    }}
+    tabBar={(props) => <AppTabBar {...props} />}
+    screenOptions={tabScreenOptions}
+    detachInactiveScreens
   >
     <OrganizerTabs.Screen name="Studio" component={StudioScreen} options={{ title: 'Показатели' }} />
     <OrganizerTabs.Screen name="StudioEvents" component={StudioEventsScreen} options={{ title: 'События' }} />

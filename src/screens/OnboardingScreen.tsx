@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { showAlert } from '../alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useBranchesQuery, useCategoriesQuery, useMeQuery, useUpdateMeMutation } from '../api';
 import { errorText } from '../errors';
@@ -18,15 +19,15 @@ export const OnboardingScreen = () => {
 
   const submit = async () => {
     if (!branchId) {
-      Alert.alert('Выберите филиал');
+      showAlert('Выберите филиал');
       return;
     }
     if (!interests.length) {
-      Alert.alert('Выберите хотя бы одно направление');
+      showAlert('Выберите хотя бы одно направление');
       return;
     }
     const result = await update({ branch_id: branchId, interest_ids: interests, onboarded: true });
-    if (result.error) Alert.alert('Не получилось сохранить', errorText(result.error));
+    if (result.error) showAlert('Не получилось сохранить', errorText(result.error));
   };
 
   return (

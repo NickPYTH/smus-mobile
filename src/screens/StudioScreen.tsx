@@ -1,23 +1,51 @@
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useEventsQuery, useStatsQuery } from '../api';
+import { api, useEventsQuery, useStatsQuery } from '../api';
 import { errorText } from '../errors';
 import { formatDayTime } from '../format';
 import type { RootStackParamList } from '../navigation';
+import { useAppDispatch } from '../store';
 import { colors } from '../theme';
+import type { EventItem } from '../types';
 import { Button, Card, ErrorBox, Lead, Loader, Title } from '../ui';
 
 export const StudioScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const dispatch = useAppDispatch();
   const stats = useStatsQuery();
   const { data: past } = useEventsQuery({ period: 'past' });
+  const [unmarked, setUnmarked] = useState<EventItem[]>([]);
+
+  const data = stats.data;
+
+  useEffect(() => {
+    if (!past || !data?.unmarked_events) {
+      setUnmarked([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const found: EventItem[] = [];
+      for (const event of past) {
+        if (found.length >= data.unmarked_events) break;
+        const result = await dispatch(api.endpoints.participants.initiate(event.id));
+        if (cancelled) return;
+        if ('data' in result && result.data?.some((person) => person.status === 'going')) {
+          found.push(event);
+        }
+      }
+      if (!cancelled) setUnmarked(found);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [past, data?.unmarked_events, dispatch]);
 
   if (stats.isLoading) return <Loader />;
-  if (!stats.data) return <ErrorBox text={errorText(stats.error)} onRetry={stats.refetch} />;
-  const data = stats.data;
-  const unmarked = data.unmarked_events > 0 ? (past?.slice(0, 3) ?? []) : [];
+  if (!data) return <ErrorBox text={errorText(stats.error)} onRetry={stats.refetch} />;
 
   const cards = [
     { label: 'Участников', value: String(data.members), hint: `+${data.new_members} за 30 дней` },

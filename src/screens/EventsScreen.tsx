@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCategoriesQuery, useEventsQuery } from '../api';
 import { EventCard } from '../eventUi';
 import { errorText } from '../errors';
 import { formatTime, monthTitle } from '../format';
-import type { RootStackParamList } from '../navigation';
+import type { MemberTabParamList, RootStackParamList } from '../navigation';
 import { colors } from '../theme';
 import type { CategorySlug } from '../types';
 import { Button, Chip, Empty, ErrorBox, Lead, Loader, Segmented, Title } from '../ui';
@@ -15,7 +16,12 @@ import { Button, Chip, Empty, ErrorBox, Lead, Loader, Segmented, Title } from '.
 type Tab = 'upcoming' | 'calendar' | 'mine' | 'past';
 
 export const EventsScreen = () => {
-  const [tab, setTab] = useState<Tab>('upcoming');
+  const route = useRoute<RouteProp<MemberTabParamList, 'Events'>>();
+  const [tab, setTab] = useState<Tab>(route.params?.tab ?? 'upcoming');
+
+  useEffect(() => {
+    if (route.params?.tab) setTab(route.params.tab);
+  }, [route.params?.tab]);
   const [category, setCategory] = useState<CategorySlug | undefined>();
   const [search, setSearch] = useState('');
   const { data: categories } = useCategoriesQuery();

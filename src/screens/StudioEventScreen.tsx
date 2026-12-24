@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { confirm, showAlert } from '../alert';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   useDeleteEventMutation,
@@ -40,10 +41,10 @@ export const StudioEventScreen = ({ route, navigation }: Props) => {
 
   const apply = async (status: RegistrationStatus) => {
     const result = await mark({ id, registration_ids: ids, status });
-    if (result.error) Alert.alert('Не получилось', errorText(result.error));
+    if (result.error) showAlert('Не получилось', errorText(result.error));
     else {
       setSelected([]);
-      Alert.alert(
+      showAlert(
         status === 'attended'
           ? `Отмечено: ${plural(result.data.updated, ['участник', 'участника', 'участников'])}. Баллы начислены.`
           : 'Отметки обновлены',
@@ -51,19 +52,16 @@ export const StudioEventScreen = ({ route, navigation }: Props) => {
     }
   };
 
-  const destroy = () =>
-    Alert.alert(`Удалить «${event.title}»?`, 'Записи участников и отзывы тоже удалятся.', [
-      { text: 'Отмена', style: 'cancel' },
-      {
-        text: 'Удалить',
-        style: 'destructive',
-        onPress: async () => {
-          const result = await remove(event.id);
-          if (result.error) Alert.alert('Не получилось', errorText(result.error));
-          else navigation.navigate('Main');
-        },
-      },
-    ]);
+  const destroy = async () => {
+    const ok = await confirm(`Удалить «${event.title}»?`, 'Записи участников и отзывы тоже удалятся.', {
+      confirmText: 'Удалить',
+      destructive: true,
+    });
+    if (!ok) return;
+    const result = await remove(event.id);
+    if (result.error) showAlert('Не получилось', errorText(result.error));
+    else navigation.navigate('Main');
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.content}>

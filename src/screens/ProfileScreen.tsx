@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { showAlert } from '../alert';
 import * as ImagePicker from 'expo-image-picker';
 import {
   useBranchesQuery,
@@ -45,7 +46,7 @@ export const ProfileScreen = () => {
   const pickAvatar = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Нужен доступ к фото');
+      showAlert('Нужен доступ к фото');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
@@ -58,7 +59,7 @@ export const ProfileScreen = () => {
       type: asset.mimeType ?? 'image/jpeg',
     } as unknown as Blob);
     const uploaded = await upload(body);
-    if (uploaded.error) Alert.alert('Не удалось загрузить фото', errorText(uploaded.error));
+    if (uploaded.error) showAlert('Не удалось загрузить фото', errorText(uploaded.error));
   };
 
   const save = async () => {
@@ -71,8 +72,8 @@ export const ProfileScreen = () => {
       branch_id: branchId,
       interest_ids: interests,
     });
-    if (result.data) Alert.alert('Профиль сохранён');
-    else Alert.alert('Не получилось сохранить', errorText(result.error));
+    if (result.data) showAlert('Профиль сохранён');
+    else showAlert('Не получилось сохранить', errorText(result.error));
   };
 
   return (
@@ -83,7 +84,8 @@ export const ProfileScreen = () => {
           <View>
             <Text style={styles.name}>{me.name}</Text>
             <Text style={styles.hint}>
-              @{me.nickname} · {me.email}
+              @{me.nickname}
+              {me.role === 'member' ? ` · ${me.points} баллов` : ' · Организатор'}
             </Text>
             <Text style={styles.hint}>{avatarState.isLoading ? 'Загружаем фото…' : 'Нажмите на фото, чтобы сменить'}</Text>
           </View>

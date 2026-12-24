@@ -11,8 +11,10 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { mediaUrl } from './config';
+import { CategoryCoverArt } from './coverArt';
 import { colors, palettes } from './theme';
 import type { CategorySlug } from './types';
+import Svg, { Path } from 'react-native-svg';
 
 export const Screen = ({ children, style }: { children: ReactNode; style?: ViewStyle }) => (
   <View style={[styles.screen, style]}>{children}</View>
@@ -147,12 +149,28 @@ export const Cover = ({
   const uri = mediaUrl(image);
   return (
     <View style={[styles.cover, { height, backgroundColor: palettes[category] ?? colors.brand }]}>
-      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {uri ? (
+        <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      ) : (
+        <CategoryCoverArt category={category} />
+      )}
       <View style={styles.coverShade} />
       {children}
     </View>
   );
 };
+
+export const BellIcon = ({ size = 20, color = colors.brand }: { size?: number; color?: string }) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 3a5 5 0 0 0-5 5v2.2c0 .5-.2 1-.5 1.4L5 13.5h14l-1.5-2.9c-.3-.4-.5-.9-.5-1.4V8a5 5 0 0 0-5-5Z"
+      stroke={color}
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <Path d="M9.5 17a2.5 2.5 0 0 0 5 0" stroke={color} strokeWidth="1.8" strokeLinecap="round" />
+  </Svg>
+);
 
 export const Loader = () => (
   <View style={styles.center}>

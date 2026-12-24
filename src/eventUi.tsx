@@ -1,4 +1,5 @@
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { confirm, showAlert } from './alert';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -36,26 +37,24 @@ export const RegisterButton = ({ event }: { event: EventItem }) => {
 
   const join = async () => {
     const result = await register(event.id);
-    if (result.error) Alert.alert('Не получилось', errorText(result.error));
+    if (result.error) showAlert('Не получилось', errorText(result.error));
     else if (result.data.my_status === 'waitlist') {
-      Alert.alert('Лист ожидания', 'Мест нет, вы в листе ожидания. Сообщим, если место освободится.');
+      showAlert('Лист ожидания', 'Мест нет, вы в листе ожидания. Сообщим, если место освободится.');
     } else {
-      Alert.alert('Готово', 'Вы записаны. Напомним о событии заранее.');
+      showAlert('Готово', 'Вы записаны. Напомним о событии заранее.');
     }
   };
 
-  const leave = () =>
-    Alert.alert(`Отменить запись на «${event.title}»?`, undefined, [
-      { text: 'Остаться', style: 'cancel' },
-      {
-        text: 'Отменить запись',
-        style: 'destructive',
-        onPress: async () => {
-          const result = await cancel(event.id);
-          if (result.error) Alert.alert('Не получилось', errorText(result.error));
-        },
-      },
-    ]);
+  const leave = async () => {
+    const ok = await confirm(`Отменить запись на «${event.title}»?`, undefined, {
+      confirmText: 'Отменить запись',
+      cancelText: 'Остаться',
+      destructive: true,
+    });
+    if (!ok) return;
+    const result = await cancel(event.id);
+    if (result.error) showAlert('Не получилось', errorText(result.error));
+  };
 
   if (event.my_status) {
     return <Button title="Отменить запись" kind="ghost" loading={cancelling} onPress={leave} />;

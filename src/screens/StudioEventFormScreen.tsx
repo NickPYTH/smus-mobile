@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { showAlert } from '../alert';
 import * as ImagePicker from 'expo-image-picker';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useBranchesQuery, useCategoriesQuery, useEventQuery, useSaveEventMutation } from '../api';
@@ -56,7 +57,7 @@ export const StudioEventFormScreen = ({ route, navigation }: Props) => {
   const pickCover = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Нужен доступ к фото');
+      showAlert('Нужен доступ к фото');
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 });
@@ -71,13 +72,13 @@ export const StudioEventFormScreen = ({ route, navigation }: Props) => {
 
   const submit = async () => {
     if (!title.trim() || !summary.trim() || !categoryId || !location.trim()) {
-      Alert.alert('Проверьте поля формы');
+      showAlert('Проверьте поля формы');
       return;
     }
     const starts = combineLocal(date, start);
     const ends = combineLocal(date, end);
     if (new Date(ends) <= new Date(starts)) {
-      Alert.alert('Окончание должно быть позже начала');
+      showAlert('Окончание должно быть позже начала');
       return;
     }
     const body = new FormData();
@@ -101,10 +102,10 @@ export const StudioEventFormScreen = ({ route, navigation }: Props) => {
     }
     const result = await save({ id, body });
     if (result.data) {
-      Alert.alert(id ? 'Событие сохранено' : 'Событие опубликовано');
+      showAlert(id ? 'Событие сохранено' : 'Событие опубликовано');
       navigation.replace('Event', { id: result.data.id });
     } else {
-      Alert.alert('Проверьте поля формы', errorText(result.error));
+      showAlert('Проверьте поля формы', errorText(result.error));
     }
   };
 

@@ -1,4 +1,5 @@
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { confirm, showAlert } from '../alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -35,37 +36,31 @@ export const MoreScreen = () => {
     }
     const result = await demoLogin(role);
     if (!result.data) {
-      Alert.alert('Не получилось', errorText(result.error));
+      showAlert('Не получилось', errorText(result.error));
       return;
     }
     if (role === 'organizer' && current) await tokenStorage.setMember(current);
     await signIn(result.data);
   };
 
-  const resetDemo = () =>
-    Alert.alert(
+  const resetDemo = async () => {
+    const ok = await confirm(
       'Вернуть демо в исходное состояние?',
       'Удалим аккаунты, зарегистрированные за показ, их записи и отзывы.',
-      [
-        { text: 'Отмена', style: 'cancel' },
-        {
-          text: 'Сбросить',
-          style: 'destructive',
-          onPress: async () => {
-            const result = await reset();
-            if (result.error) {
-              Alert.alert('Не получилось', errorText(result.error));
-              return;
-            }
-            const login = await demoLogin('organizer');
-            if (login.data) {
-              await signIn(login.data);
-              Alert.alert('Демо сброшено');
-            }
-          },
-        },
-      ],
+      { confirmText: 'Сбросить', destructive: true },
     );
+    if (!ok) return;
+    const result = await reset();
+    if (result.error) {
+      showAlert('Не получилось', errorText(result.error));
+      return;
+    }
+    const login = await demoLogin('organizer');
+    if (login.data) {
+      await signIn(login.data);
+      showAlert('Демо сброшено');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { showAlert } from '../alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   useConfigQuery,
@@ -39,7 +40,7 @@ export const WelcomeScreen = () => {
     if (tab === 'login') {
       const result = await login({ email: email.trim(), password });
       if (result.data) await signIn(result.data);
-      else Alert.alert('Не получилось войти', errorText(result.error));
+      else showAlert('Не получилось войти', errorText(result.error));
       return;
     }
     const result = await register({
@@ -50,13 +51,13 @@ export const WelcomeScreen = () => {
       password,
     });
     if (result.data) await signIn(result.data);
-    else Alert.alert('Не получилось создать аккаунт', errorText(result.error));
+    else showAlert('Не получилось создать аккаунт', errorText(result.error));
   };
 
   const enterDemo = async (role: Role) => {
     const result = await demoLogin(role);
     if (result.data) await signIn(result.data);
-    else Alert.alert('Демо недоступно', errorText(result.error));
+    else showAlert('Демо недоступно', errorText(result.error));
   };
 
   return (

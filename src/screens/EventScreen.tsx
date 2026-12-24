@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { confirm, showAlert } from '../alert';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   useDeleteEventMutation,
@@ -33,19 +34,16 @@ export const EventScreen = ({ route, navigation }: Props) => {
     event.is_past && event.my_status === 'attended' && !reviews?.some((review) => review.user.id === me?.id);
   const fill = event.capacity ? Math.min(100, (event.seats_taken / event.capacity) * 100) : 0;
 
-  const destroy = () =>
-    Alert.alert(`Удалить «${event.title}»?`, 'Записи участников и отзывы тоже удалятся.', [
-      { text: 'Отмена', style: 'cancel' },
-      {
-        text: 'Удалить',
-        style: 'destructive',
-        onPress: async () => {
-          const result = await remove(event.id);
-          if (result.error) Alert.alert('Не получилось', errorText(result.error));
-          else navigation.navigate('Main');
-        },
-      },
-    ]);
+  const destroy = async () => {
+    const ok = await confirm(`Удалить «${event.title}»?`, 'Записи участников и отзывы тоже удалятся.', {
+      confirmText: 'Удалить',
+      destructive: true,
+    });
+    if (!ok) return;
+    const result = await remove(event.id);
+    if (result.error) showAlert('Не получилось', errorText(result.error));
+    else navigation.navigate('Main');
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -54,7 +52,9 @@ export const EventScreen = ({ route, navigation }: Props) => {
       </Cover>
       <Text style={styles.title}>{event.title}</Text>
       <Text style={styles.lead}>{event.summary}</Text>
-      {event.description ? <Text style={styles.body}>{event.description}</Text> : null}
+      {event.description && event.description.trim() !== event.summary.trim() ? (
+        <Text style={styles.body}>{event.description}</Text>
+      ) : null}
 
       <Card>
         <Text style={styles.meta}>
@@ -137,14 +137,14 @@ const ReviewForm = ({ eventId }: { eventId: number }) => {
 
   const submit = async () => {
     if (!rating) {
-      Alert.alert('Поставьте оценку');
+      showAlert('Поставьте оценку');
       return;
     }
     const result = await leave({ id: eventId, rating, text });
-    if (result.error) Alert.alert('Не получилось', errorText(result.error));
+    if (result.error) showAlert('Не получилось', errorText(result.error));
     else {
       setDone(true);
-      Alert.alert('Спасибо за отзыв! +10 баллов');
+      showAlert('Спасибо за отзыв! +10 баллов');
     }
   };
 

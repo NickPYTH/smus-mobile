@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -13,8 +12,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAskMutation, useChatQuery, useClearChatMutation } from '../api';
 import { EventCard } from '../eventUi';
+import { AssistantMessage } from '../assistantText';
+import { showAlert } from '../alert';
 import { errorText } from '../errors';
 import { colors } from '../theme';
+import { SendIcon } from '../tabIcons';
 import { Button, ErrorBox, Lead, Loader, Title } from '../ui';
 
 const suggestions = [
@@ -24,8 +26,6 @@ const suggestions = [
   'Куда я записан?',
   'Сколько у меня баллов?',
 ];
-
-const plain = (text: string) => text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/[#*_`]/g, '');
 
 export const AssistantScreen = () => {
   const chat = useChatQuery();
@@ -42,7 +42,7 @@ export const AssistantScreen = () => {
     const result = await ask(value);
     if (result.error) {
       setText(value);
-      Alert.alert('Не получилось', errorText(result.error));
+      showAlert('Не получилось', errorText(result.error));
     }
   };
 
@@ -62,11 +62,13 @@ export const AssistantScreen = () => {
             : 'Языковая модель не подключена: отвечает встроенный консультант на правилах.'}
         </Text>
         {chat.isLoading ? (
-          <Loader />
+          <View style={styles.chatScroll}>
+            <Loader />
+          </View>
         ) : chat.error ? (
           <ErrorBox text={errorText(chat.error)} onRetry={chat.refetch} />
         ) : (
-          <ScrollView contentContainerStyle={styles.chat}>
+          <ScrollView style={styles.chatScroll} contentContainerStyle={styles.chat}>
             {messages.length === 0 ? (
               <View>
                 <Text style={styles.hello}>Привет! С чего начнём?</Text>
@@ -75,7 +77,11 @@ export const AssistantScreen = () => {
             ) : null}
             {messages.map((item) => (
               <View key={item.id} style={[styles.bubble, item.role === 'user' ? styles.user : styles.assistant]}>
-                <Text style={[styles.bubbleText, item.role === 'user' && { color: colors.white }]}>{plain(item.content)}</Text>
+                {item.role === 'user' ? (
+                  <Text style={[styles.bubbleText, styles.userText]}>{item.content}</Text>
+                ) : (
+                  <AssistantMessage text={item.content} />
+                )}
                 {item.events.map((event) => (
                   <View key={event.id} style={{ marginTop: 8 }}>
                     <EventCard event={event} action={!event.is_past} />
@@ -86,7 +92,12 @@ export const AssistantScreen = () => {
             {thinking ? <Text style={styles.hint}>Консультант печатает…</Text> : null}
           </ScrollView>
         )}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggestions}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.suggestionsScroll}
+          contentContainerStyle={styles.suggestions}
+        >
           {suggestions.map((item) => (
             <Pressable key={item} disabled={thinking} onPress={() => send(item)} style={styles.suggestion}>
               <Text style={styles.suggestionText}>{item}</Text>
@@ -102,7 +113,14 @@ export const AssistantScreen = () => {
             placeholderTextColor="#98A1B3"
             style={styles.input}
           />
-          <Button title="→" onPress={() => send(text)} loading={thinking} disabled={!text.trim()} />
+          <Pressable
+            onPress={() => send(text)}
+            disabled={thinking || !text.trim()}
+            accessibilityLabel="Отправить"
+            style={[styles.send, (thinking || !text.trim()) && styles.sendOff]}
+          >
+            <SendIcon color={colors.white} />
+          </Pressable>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -113,6 +131,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.page },
   head: { paddingHorizontal: 16, paddingTop: 8, flexDirection: 'row', gap: 8 },
   mode: { marginHorizontal: 16, marginBottom: 8, color: colors.muted },
+  chatScroll: { flex: 1 },
   chat: { padding: 16, paddingBottom: 24 },
   hello: { fontSize: 20, fontWeight: '700', color: colors.ink },
   hint: { color: colors.muted, marginTop: 6 },
@@ -120,7 +139,9 @@ const styles = StyleSheet.create({
   user: { backgroundColor: colors.brand, alignSelf: 'flex-end' },
   assistant: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
   bubbleText: { color: colors.ink, lineHeight: 21 },
-  suggestions: { paddingHorizontal: 16, gap: 8, paddingBottom: 8 },
+  userText: { color: colors.white },
+  suggestionsScroll: { flexGrow: 0, flexShrink: 0 },
+  suggestions: { paddingHorizontal: 16, gap: 8, paddingBottom: 8, alignItems: 'center' },
   suggestion: {
     backgroundColor: colors.white,
     borderRadius: 999,
@@ -129,9 +150,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     marginRight: 8,
+    alignSelf: 'center',
   },
   suggestionText: { color: colors.ink },
   form: { flexDirection: 'row', gap: 8, padding: 12, alignItems: 'center' },
+  send: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: colors.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendOff: { backgroundColor: '#B7C0D4' },
   input: {
     flex: 1,
     backgroundColor: colors.white,
